@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Симулятор скорости B-2</title>
+<style>
+  body { margin: 0; font-family: sans-serif; background: #eef4fb; padding: 16px; }
+  .card { background: #fff; border-radius: 16px; padding: 16px; box-shadow: 0 4px 16px rgba(0,0,0,0.08); }
+  canvas { width: 100%; height: 220px; border-radius: 12px; background: #bde0fe; display: block; }
+  input[type=range] { width: 100%; margin: 14px 0; }
+  .presets { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  button { padding: 10px; border: 1px solid #cbd5e1; border-radius: 10px; background: #f8fafc; font-weight: 600; }
+</style>
+</head>
+<body>
+<div class="card">
+  <canvas id="sim" width="640" height="360"></canvas>
+  <p>Скорость B-2: <strong id="speedLabel">0</strong> км/ч</p>
+  <input id="slider" type="range" min="0" max="1000000" step="1000" value="0" />
+  <div class="presets">
+    <button onclick="setSpeed(0)">0 км/ч</button>
+    <button onclick="setSpeed(100000)">100 000</button>
+    <button onclick="setSpeed(1000000)">1 000 000</button>
+  </div>
+</div>
+<script>
+const canvas = document.getElementById('sim');
+const ctx = canvas.getContext('2d');
+const slider = document.getElementById('slider');
+const speedLabel = document.getElementById('speedLabel');
+let speed = 0;
+let offset = 0;
+
+function setSpeed(val) {
+  speed = val;
+  slider.value = val;
+  speedLabel.textContent = val.toLocaleString('ru-RU');
+}
+slider.addEventListener('input', (e) => setSpeed(Number(e.target.value)));
+
+function draw() {
+  const w = canvas.width, h = canvas.height;
+  ctx.clearRect(0, 0, w, h);
+  ctx.fillStyle = speed > 250000 ? '#0f172a' : '#93c5fd';
+  ctx.fillRect(0, 0, w, h);
+
+  offset = (offset + (speed / 25000) + 1) % w;
+  ctx.strokeStyle = 'rgba(255,255,255,0.6)';
+  for (let i = 0; i < 12; i++) {
+    const x = (w - offset + i * 90) % w;
+    const y = 30 + ((i * 37) % (h - 60));
+    ctx.beginPath();
+    ctx.moveTo(x, y);
+    ctx.lineTo(x + 40, y);
+    ctx.stroke();
+  }
+
+  // B-2 silhouette
+  ctx.fillStyle = '#334155';
+  ctx.beginPath();
+  ctx.moveTo(140, h/2);
+  ctx.lineTo(440, h/2 - 42);
+  ctx.lineTo(390, h/2);
+  ctx.lineTo(440, h/2 + 42);
+  ctx.closePath();
+  ctx.fill();
+
+  // Clinging pug
+  ctx.fillStyle = '#d6b485';
+  ctx.beginPath();
+  ctx.arc(325, h/2, 16, 0, Math.PI * 2);
+  ctx.fill();
+
+  requestAnimationFrame(draw);
+}
+draw();
+</script>
+</body>
+</html>
